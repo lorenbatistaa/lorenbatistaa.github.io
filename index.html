@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Um Pedido Especial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Impede barras de rolagem */
+        }
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+        #no-button {
+            /* A posição será alterada para 'fixed' via JS na primeira interação */
+            transition: top 0.3s ease, left 0.3s ease;
+            z-index: 50; 
+        }
+        .heart-trail {
+            position: absolute;
+            font-size: 24px;
+            color: #F472B6; /* Cor rosa para os corações */
+            pointer-events: none; /* Impede que os corações interfiram nos cliques */
+            animation: fadeOut 1s forwards;
+            transform: translate(-50%, -50%); /* Centraliza o coração no cursor */
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center h-screen" style="background-color: #C8A2C8;">
+
+    <div id="main-card" class="bg-white p-8 rounded-2xl shadow-xl text-center max-w-sm w-full transition-all duration-500 cursor-pointer z-10">
+        <h1 class="handwriting text-5xl text-pink-500 mb-4">Oi, Vitoria...</h1>
+        
+        <p id="custom-text" class="text-gray-700 text-lg mb-6">
+            Eu não quero ter que esperar até outubro para te ter como minha namorada, por que cada segundo contigo parece um sonho. Você ilumina os meus dias e eu não consigo imaginar eles sem você. Por isso, eu queria te fazer uma pergunta muito importante...
+        </p>
+        
+        <h2 id="question" class="text-2xl font-bold text-gray-800 mb-8 opacity-0 transition-opacity duration-700">Quer namorar comigo?</h2>
+
+        <!-- Container dos botões corrigido com flex e gap para garantir o alinhamento -->
+        <div id="button-container" class="flex justify-center items-center gap-4 opacity-0 transition-opacity duration-700 delay-300">
+            <button id="yes-button" class="bg-pink-500 text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-pink-600 transition-all transform hover:scale-105">
+                Sim!
+            </button>
+            <button id="no-button" class="bg-gray-300 text-gray-800 font-bold py-3 px-8 rounded-lg shadow-md hover:bg-gray-400 transition-all transform hover:scale-105">
+                Não :c
+            </button>
+        </div>
+    </div>
+
+    <div id="success-card" class="bg-white p-8 rounded-2xl shadow-xl text-center max-w-sm w-full opacity-0 scale-90 transition-all duration-500 absolute pointer-events-none z-10">
+        <h1 class="handwriting text-6xl text-red-500">Tê amo vida!</h1>
+        <p class="text-gray-700 text-xl mt-4">Oficialmente NAMORADAS!</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const noButton = document.getElementById('no-button');
+            const yesButton = document.getElementById('yes-button');
+            const mainCard = document.getElementById('main-card');
+            const successCard = document.getElementById('success-card');
+            const question = document.getElementById('question');
+            const buttonContainer = document.getElementById('button-container');
+
+            // --- RASTRO DE CORAÇÕES ---
+            document.addEventListener('mousemove', (e) => {
+                let heart = document.createElement('span');
+                heart.classList.add('heart-trail');
+                heart.innerHTML = '❤';
+                document.body.appendChild(heart);
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                setTimeout(() => {
+                    heart.remove();
+                }, 1000);
+            });
+
+            // --- REVELAR PERGUNTA E BOTÕES ---
+            function revealElements() {
+                question.style.opacity = '1';
+                buttonContainer.style.opacity = '1';
+                mainCard.classList.remove('cursor-pointer');
+                mainCard.removeEventListener('mouseover', revealElements);
+            }
+            mainCard.addEventListener('mouseover', revealElements);
+
+            // --- LÓGICA DO BOTÃO "NÃO" ---
+            let isFirstNoMove = true;
+
+            function moveButton() {
+                if (isFirstNoMove) {
+                    noButton.style.position = 'fixed';
+                    isFirstNoMove = false;
+                }
+                
+                const buttonRect = noButton.getBoundingClientRect();
+                const randomX = Math.floor(Math.random() * (window.innerWidth - buttonRect.width));
+                const randomY = Math.floor(Math.random() * (window.innerHeight - buttonRect.height));
+                
+                noButton.style.left = `${randomX}px`;
+                noButton.style.top = `${randomY}px`;
+            }
+            noButton.addEventListener('mouseover', moveButton);
+            noButton.addEventListener('click', moveButton);
+
+            // --- LÓGICA DO BOTÃO "SIM" ---
+            yesButton.addEventListener('click', () => {
+                mainCard.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                setTimeout(() => {
+                    successCard.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                    successCard.classList.add('opacity-100', 'scale-100');
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
